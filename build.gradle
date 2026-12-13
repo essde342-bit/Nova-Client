@@ -68,8 +68,25 @@ tasks.named("processResources") {
 
 tasks.named("jar") {
     dependsOn(tasks.named("classes"))
-    from(sourceSets.main.output)
+    from(layout.buildDirectory.dir("classes/java/main"))
+    from(layout.buildDirectory.dir("resources/main"))
     outputs.upToDateWhen { false }
+    doLast {
+        def builtJar = archiveFile.get().asFile
+        println("Nova Client raw JAR: ${builtJar} (${builtJar.length()} bytes)")
+        def zip = new java.util.zip.ZipFile(builtJar)
+        try {
+            def names = zip.entries().collect { it.name }
+            println("Nova Client raw JAR entries: " + names)
+            if (!names.contains("local/novaclient/NovaClient.class")
+                    || !names.contains("local/novaclient/NovaScreen.class")
+                    || !names.contains("fabric.mod.json")) {
+                throw new GradleException("The generated raw JAR is missing compiled classes or fabric.mod.json")
+            }
+        } finally {
+            zip.close()
+        }
+    }
 }
 
 java {
