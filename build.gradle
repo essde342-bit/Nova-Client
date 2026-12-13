@@ -1,13 +1,58 @@
 plugins { id 'fabric-loom' version '1.8.13' }
+
 version = project.mod_version
 group = project.maven_group
-base { archivesName = project.archives_base_name }
-repositories { mavenCentral() }
-dependencies {
- minecraft "com.mojang:minecraft:${project.minecraft_version}"
- mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
- modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
- modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+base {
+    archivesName = project.archives_base_name
 }
-processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand 'version': project.version } }
-java { toolchain { languageVersion = JavaLanguageVersion.of(21) }; withSourcesJar() }
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+sourceSets {
+    main {
+        java {
+            setSrcDirs(["src/main/java"])
+            include("**/*.java")
+        }
+        resources {
+            setSrcDirs(["src/main/resources"])
+        }
+    }
+}
+
+tasks.named("compileJava") {
+    doFirst {
+        def javaFiles = source.files
+        println("Nova Client Java input files: " + javaFiles.collect { it.path })
+        if (javaFiles.isEmpty()) {
+            throw new GradleException("No Nova Client Java sources were found in src/main/java")
+        }
+    }
+}
+
+tasks.named("processResources") {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+    doFirst {
+        println("Nova Client resource input files: " + source.files.collect { it.path })
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
