@@ -21,6 +21,6 @@ Client-side Fabric mod for Minecraft Java 1.21.4. Requires Fabric Loader, Fabric
 ESP, Freecam, Nametags, and Xray remain placeholders marked **SOON**.
 
 ## Build
-Use JDK 21 and Gradle 8.12.1. Run `gradle build` from the project root. The compiled JAR is written to `build/libs/`.
+Use JDK 21 and Gradle 8.12.1. Run `gradle build` from the extracted project root. The compiled JAR is written to `build/libs/`.
 
-Download and extract `NovaClient-1.1.0-source.zip` to get the complete Gradle project.
+Download `NovaClient-1.1.0-source.tar.gz` below and extract it to get the complete Gradle project.
