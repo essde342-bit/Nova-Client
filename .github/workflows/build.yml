@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gradle --no-daemon clean build
+          gradle --no-daemon --no-build-cache --rerun-tasks clean build
 
           echo "Built JAR candidates:"
           find build/libs -maxdepth 1 -type f -name '*.jar' -printf '%p (%s bytes)\n' | sort
