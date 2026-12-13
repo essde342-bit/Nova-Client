@@ -80,7 +80,7 @@ jobs:
           bytes="$(stat -c%s "$mod_jar")"
           echo "Verified mod: $mod_jar ($bytes bytes)"
           test "$bytes" -gt 5000
-          echo "mod_jar=$GITHUB_WORKSPACE/${{ steps.extract.outputs.project_dir }}/$mod_jar" >> "$GITHUB_OUTPUT"
+          echo "mod_jar=$PWD/$mod_jar" >> "$GITHUB_OUTPUT"
 
       - name: Upload verified mod JAR
         uses: actions/upload-artifact@v4
