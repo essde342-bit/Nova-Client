@@ -1,26 +1,17 @@
-# Nova Client 1.1.0
+# Nova Client
 
-Client-side Fabric mod for Minecraft Java 1.21.4. Requires Fabric Loader, Fabric API, and Java 21.
-
-## What's included
-- Category tabs, scrolling, module descriptions, and active-state labels.
-- Saved module states in `config/novaclient.properties`.
-- Fullbright with gamma restoration.
-- Inventory automation with cooldowns.
-- Shared target validation for combat modules.
-- ChestStealer delay reset when its container closes.
-
-## Implemented modules
-- **KillAura** — attacks the nearest visible living target within 4 blocks.
-- **Triggerbot** — attacks a valid living entity under the crosshair when the attack cooldown is ready.
-- **AutoTotem** — swaps a totem from the inventory into the offhand.
-- **AutoArmor** — quick-moves armor from the inventory.
-- **Fullbright** — temporarily raises gamma and restores its previous value when disabled.
-- **ChestStealer** — quick-moves items from an open chest/container with a short delay.
-
-ESP, Freecam, Nametags, and Xray remain placeholders marked **SOON**.
+Fabric client mod for Minecraft 1.21.4. Built with Java 21 and Fabric Loom 1.8.13.
 
 ## Build
-Use JDK 21 and Gradle 8.12.1. Run `gradle build` from the extracted project root. The compiled JAR is written to `build/libs/`.
+Run `gradle build`. The distributable mod JAR is generated in `build/libs`.
 
-Download `NovaClient-1.1.0-source.tar.gz` below and extract it to get the complete Gradle project.
+## Menu
+Press **Right Shift** to open the client menu.
+
+## Implemented modules
+- KillAura and Triggerbot
+- AutoTotem and AutoArmor
+- Fullbright
+- ChestStealer
+
+ESP, Freecam, Nametags and Xray are shown as planned modules and are not implemented yet.

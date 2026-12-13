@@ -21,35 +21,23 @@ jobs:
         with:
           gradle-version: '8.12.1'
 
-      - name: Extract Gradle project
-        id: extract
+      - name: Verify source files
         shell: bash
         run: |
           set -euo pipefail
-          archive="NovaClient-1.1.0-source.tar.gz"
-          mkdir -p extracted-project
-          tar -xzf "$archive" -C extracted-project
-
-          settings_file="$(find extracted-project -type f -name settings.gradle -print -quit)"
-          if [[ -z "$settings_file" ]]; then
-            echo "settings.gradle was not found"
-            find extracted-project -maxdepth 8 -type f -print
-            exit 1
-          fi
-
-          project_dir="$(dirname "$settings_file")"
-          test -f "$project_dir/build.gradle"
-          java_count="$(find "$project_dir/src/main/java" -type f -name '*.java' | wc -l)"
-          echo "Java source count: $java_count"
-          test "$java_count" -ge 1
-          echo "project_dir=$GITHUB_WORKSPACE/$project_dir" >> "$GITHUB_OUTPUT"
+          test -s build.gradle
+          test -s settings.gradle
+          test -s src/main/resources/fabric.mod.json
+          test -s src/main/java/local/novaclient/NovaClient.java
+          test -s src/main/java/local/novaclient/NovaScreen.java
+          echo "NovaClient.java: $(wc -c < src/main/java/local/novaclient/NovaClient.java) bytes"
+          echo "NovaScreen.java: $(wc -c < src/main/java/local/novaclient/NovaScreen.java) bytes"
 
       - name: Build and verify mod JAR
         id: build
         shell: bash
         run: |
           set -euo pipefail
-          cd "${{ steps.extract.outputs.project_dir }}"
           gradle --no-daemon clean build
 
           echo "Built JAR candidates:"

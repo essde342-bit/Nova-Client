@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "novaclient",
+  "version": "${version}",
+  "name": "Nova Client",
+  "description": "Client-side utility modules for private worlds.",
+  "environment": "client",
+  "entrypoints": { "client": ["local.novaclient.NovaClient"] },
+  "mixins": ["novaclient.mixins.json"],
+  "depends": { "fabricloader": ">=0.16.0", "minecraft": "~1.21.4", "java": ">=21", "fabric-api": "*" }
+}
