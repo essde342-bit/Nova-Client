@@ -66,6 +66,14 @@ tasks.named("processResources") {
     }
 }
 
+loom {
+    mods {
+        novaclient {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
 tasks.named("jar") {
     dependsOn(tasks.named("classes"))
     from(layout.buildDirectory.dir("classes/java/main"))
@@ -82,6 +90,27 @@ tasks.named("jar") {
                     || !names.contains("local/novaclient/NovaScreen.class")
                     || !names.contains("fabric.mod.json")) {
                 throw new GradleException("The generated raw JAR is missing compiled classes or fabric.mod.json")
+            }
+        } finally {
+            zip.close()
+        }
+    }
+}
+
+tasks.named("remapJar") {
+    inputFile.set(tasks.named("jar").flatMap { it.archiveFile })
+    outputs.upToDateWhen { false }
+    doLast {
+        def mappedJar = archiveFile.get().asFile
+        println("Nova Client remapped JAR: ${mappedJar} (${mappedJar.length()} bytes)")
+        def zip = new java.util.zip.ZipFile(mappedJar)
+        try {
+            def names = zip.entries().collect { it.name }
+            println("Nova Client remapped JAR entries: " + names)
+            if (!names.contains("local/novaclient/NovaClient.class")
+                    || !names.contains("local/novaclient/NovaScreen.class")
+                    || !names.contains("fabric.mod.json")) {
+                throw new GradleException("The remapped Nova Client JAR is missing compiled classes or fabric.mod.json")
             }
         } finally {
             zip.close()
