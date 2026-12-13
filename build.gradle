@@ -31,6 +31,7 @@ sourceSets {
 }
 
 tasks.named("compileJava") {
+    outputs.upToDateWhen { false }
     doFirst {
         def javaFiles = source.files
         println("Nova Client Java input files: " + javaFiles.collect { it.path })
@@ -38,16 +39,37 @@ tasks.named("compileJava") {
             throw new GradleException("No Nova Client Java sources were found in src/main/java")
         }
     }
+    doLast {
+        def compiled = fileTree(destinationDirectory).matching { include("**/*.class") }.files
+        println("Nova Client compiled class files: " + compiled.collect { it.path })
+        if (compiled.isEmpty()) {
+            throw new GradleException("Java compilation generated no .class files")
+        }
+    }
 }
 
 tasks.named("processResources") {
+    outputs.upToDateWhen { false }
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand "version", project.version
     }
     doFirst {
         println("Nova Client resource input files: " + source.files.collect { it.path })
     }
+    doLast {
+        def copied = fileTree(destinationDir).files
+        println("Nova Client processed resources: " + copied.collect { it.path })
+        if (copied.isEmpty()) {
+            throw new GradleException("Resource processing generated no files")
+        }
+    }
+}
+
+tasks.named("jar") {
+    dependsOn(tasks.named("classes"))
+    from(sourceSets.main.output)
+    outputs.upToDateWhen { false }
 }
 
 java {
