@@ -28,45 +28,64 @@ jobs:
           set -euo pipefail
           archive="NovaClient-1.1.0-source.tar.gz"
           mkdir -p extracted-project
-          tar -tzf "$archive" | head -80
           tar -xzf "$archive" -C extracted-project
 
           settings_file="$(find extracted-project -type f -name settings.gradle -print -quit)"
           if [[ -z "$settings_file" ]]; then
-            echo "settings.gradle was not found in the source archive"
-            find extracted-project -maxdepth 6 -type f -print
+            echo "settings.gradle was not found"
+            find extracted-project -maxdepth 8 -type f -print
             exit 1
           fi
 
           project_dir="$(dirname "$settings_file")"
           test -f "$project_dir/build.gradle"
+          java_count="$(find "$project_dir/src/main/java" -type f -name '*.java' | wc -l)"
+          echo "Java source count: $java_count"
+          test "$java_count" -ge 1
+          echo "project_dir=$GITHUB_WORKSPACE/$project_dir" >> "$GITHUB_OUTPUT"
 
-          java_file="$(find "$project_dir/src/main/java" -type f -name '*.java' -print -quit 2>/dev/null || true)"
-          if [[ -z "$java_file" ]]; then
-            echo "No Java source files found in $project_dir/src/main/java"
-            find extracted-project -maxdepth 10 -type f -print
+      - name: Build and verify mod JAR
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "${{ steps.extract.outputs.project_dir }}"
+          gradle --no-daemon clean build
+
+          echo "Built JAR candidates:"
+          find build/libs -maxdepth 1 -type f -name '*.jar' -printf '%p (%s bytes)\n' | sort
+
+          mod_jar=""
+          for candidate in build/libs/*.jar; do
+            [[ -f "$candidate" ]] || continue
+            listing="$(jar tf "$candidate")"
+            if grep -qx 'fabric.mod.json' <<< "$listing" &&
+               grep -qx 'local/novaclient/NovaClient.class' <<< "$listing" &&
+               grep -qx 'local/novaclient/NovaScreen.class' <<< "$listing"; then
+              mod_jar="$candidate"
+              break
+            fi
+          done
+
+          if [[ -z "$mod_jar" ]]; then
+            echo "No JAR contains fabric.mod.json and both NovaClient classes."
+            for candidate in build/libs/*.jar; do
+              [[ -f "$candidate" ]] || continue
+              echo "--- $candidate ($(stat -c%s "$candidate") bytes)"
+              jar tf "$candidate" | head -100
+            done
             exit 1
           fi
 
-          echo "Project directory: $project_dir"
-          echo "Java source sample: $java_file"
-          echo "project_dir=$GITHUB_WORKSPACE/$project_dir" >> "$GITHUB_OUTPUT"
-
-      - name: Build mod
-        run: |
-          cd "${{ steps.extract.outputs.project_dir }}"
-          gradle --no-daemon clean build
-          mod_jar="build/libs/novaclient-1.1.0.jar"
-          test -s "$mod_jar"
-          jar tf "$mod_jar" | grep -qx 'local/novaclient/NovaClient.class'
-          jar tf "$mod_jar" | grep -qx 'local/novaclient/NovaScreen.class'
-          jar tf "$mod_jar" | grep -qx 'fabric.mod.json'
-          echo "Verified mod JAR size: $(stat -c%s "$mod_jar") bytes"
+          bytes="$(stat -c%s "$mod_jar")"
+          echo "Verified mod: $mod_jar ($bytes bytes)"
+          test "$bytes" -gt 5000
+          echo "mod_jar=$GITHUB_WORKSPACE/${{ steps.extract.outputs.project_dir }}/$mod_jar" >> "$GITHUB_OUTPUT"
 
       - name: Upload verified mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: NovaClient-1.1.0
-          path: ${{ steps.extract.outputs.project_dir }}/build/libs/novaclient-1.1.0.jar
+          path: ${{ steps.build.outputs.mod_jar }}
           if-no-files-found: error
           retention-days: 30
